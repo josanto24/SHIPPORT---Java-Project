@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ships | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="ships">
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+                <div>
+                    <p class="eyebrow">FLEET DIRECTORY</p>
+                    <h1>Ships Directory</h1>
+                </div>
+                <div class="user-profile">
+                    <span class="avatar" id="dashboardUserInitials">JS</span>
+                    <span>
+                        <strong id="dashboardUserName">User</strong>
+                        <small id="dashboardUserRole">Role</small>
+                    </span>
+                </div>
+            </header>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Active Fleet Directory</h2>
+                        <p class="muted">Live overview of registered maritime vessels calling at terminal ports.</p>
+                    </div>
+                    <div class="panel-actions ships-tools">
+                        <div class="search-box">
+                            <span>⌕</span>
+                            <input id="shipSearch" type="search" placeholder="Search ships by name, type, country...">
+                        </div>
+                        <div id="addShipBtnContainer"></div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="ships-table">
+                        <thead>
+                            <tr>
+                                <th>Vessel</th>
+                                <th>Ship ID</th>
+                                <th>Type</th>
+                                <th>Country</th>
+                                <th>Capacity</th>
+                                <th>Status</th>
+                                <th id="shipsActionHeader">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shipsTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="js/app.js?v=role-distinction-v2"></script>
+</body>
+</html>

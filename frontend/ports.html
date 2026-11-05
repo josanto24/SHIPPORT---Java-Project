@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ports | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="ports">
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+                <div>
+                    <p class="eyebrow">PORT NETWORK</p>
+                    <h1>Ports &amp; Terminals</h1>
+                </div>
+                <div class="user-profile">
+                    <span class="avatar" id="dashboardUserInitials">JS</span>
+                    <span>
+                        <strong id="dashboardUserName">User</strong>
+                        <small id="dashboardUserRole">Role</small>
+                    </span>
+                </div>
+            </header>
+
+            <section class="panel page-toolbar">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Port directory</h2>
+                        <p class="muted">Browse and manage the connected harbor facilities.</p>
+                    </div>
+                    <div class="panel-actions">
+                        <label class="search-box" for="portSearch">
+                            <span aria-hidden="true">⌕</span>
+                            <input id="portSearch" type="search" placeholder="Search ports by name, code, location...">
+                        </label>
+                        <div id="addPortBtnContainer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="port-grid" id="portsGrid"></section>
+        </main>
+    </div>
+    <script src="js/app.js?v=role-distinction-v2"></script>
+</body>
+</html>

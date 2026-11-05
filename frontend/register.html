@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <main class="auth-layout">
+        <section class="auth-intro">
+            <a class="brand brand-light" href="index.html">
+                <span class="brand-mark">⚓</span>
+                <span>SHIP<span>PORT</span><small>Ship &amp; Port Management System</small></span>
+            </a>
+            <div>
+                <p class="eyebrow">ACCOUNT REGISTRATION</p>
+                <h1>Manage the port<br>with confidence.</h1>
+                <p>Create a sample account or use the fixed Phase 1 demonstration credentials.</p>
+                <div class="demo-credentials-box">
+                    <p class="demo-title">⚓ Pre-configured Fixed Accounts</p>
+                    <p style="font-size: 13px; color: #b9ccdc; margin: 0;">
+                        Admin: <code>admin / admin123</code> (JOSANTO)<br>
+                        Users: <code>gauri / gauri123</code>, <code>jewel / jewel123</code>, <code>josu / josu123</code>
+                    </p>
+                </div>
+            </div>
+            <p class="auth-note">© 2026 SHIPPORT · MCA Project · Maritime Operations Foundation</p>
+        </section>
+        <section class="auth-panel">
+            <form id="registerForm" class="auth-form" action="servlet/auth/register" method="post" novalidate>
+                <p class="eyebrow">CREATE ACCOUNT</p>
+                <h2>Join SHIPPORT</h2>
+                <p class="muted">Register an account to access the operations workspace.</p>
+                
+                <label for="registerName">Full name / Display Name</label>
+                <input id="registerName" name="fullName" type="text" placeholder="Enter your display name" required autocomplete="name">
+                
+                <label for="registerUsername">Username</label>
+                <input id="registerUsername" name="username" type="text" placeholder="Choose a unique username" required autocomplete="username">
+                
+                <label for="registerPassword">Password</label>
+                <input id="registerPassword" name="password" type="password" placeholder="Create a password" required autocomplete="new-password">
+                
+                <p id="registerMessage" class="form-message" aria-live="polite"></p>
+                
+                <button class="button button-primary" type="submit">Create account <span>→</span></button>
+                <p class="form-footer">Already have an account? <a href="login.html">Sign in here</a></p>
+            </form>
+        </section>
+    </main>
+    <script src="js/app.js?v=role-distinction-v2"></script>
+</body>
+</html>

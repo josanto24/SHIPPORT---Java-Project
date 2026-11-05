@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard">
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+                <div>
+                    <p class="eyebrow" id="dashboardEyebrow">OPERATIONS OVERVIEW</p>
+                    <h1 id="dashboardGreeting">Operations Overview</h1>
+                </div>
+                <div class="user-profile">
+                    <span class="avatar" id="dashboardUserInitials">JS</span>
+                    <span>
+                        <strong id="dashboardUserName">JOSANTO</strong>
+                        <small id="dashboardUserRole">Administrator</small>
+                    </span>
+                </div>
+            </header>
+
+            <div id="roleBadgeContainer" class="role-banner"></div>
+
+            <div id="userVesselContainer"></div>
+
+            <section class="stats-grid" id="dashboardStats"></section>
+
+            <section class="content-grid" id="mainContentGrid">
+                <article class="panel panel-wide">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">LIVE ACTIVITY</p>
+                            <h2>Today’s vessel movement</h2>
+                        </div>
+                        <a href="schedules.html">View schedule →</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Vessel</th>
+                                    <th>Port</th>
+                                    <th>Arrival</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardSchedule"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">UPCOMING DEPARTURES</p>
+                            <h2>Departure schedule</h2>
+                        </div>
+                    </div>
+                    <div class="capacity">
+                        <p class="muted">Loading upcoming departures…</p>
+                    </div>
+                </article>
+            </section>
+
+            <div id="adminControlsSection"></div>
+        </main>
+    </div>
+    <script src="js/app.js?v=role-distinction-v2"></script>
+</body>
+</html>

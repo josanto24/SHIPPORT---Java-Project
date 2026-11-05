@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedules | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="schedules">
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+                <div>
+                    <p class="eyebrow">VOYAGE PLANNING</p>
+                    <h1>Voyage Schedules</h1>
+                </div>
+                <div class="user-profile">
+                    <span class="avatar" id="dashboardUserInitials">JS</span>
+                    <span>
+                        <strong id="dashboardUserName">User</strong>
+                        <small id="dashboardUserRole">Role</small>
+                    </span>
+                </div>
+            </header>
+
+            <div id="scheduleRoleNotice"></div>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Arrival &amp; Departure Timelines</h2>
+                        <p class="muted">Monitor vessel arrivals, scheduled departures, and berth dockings.</p>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="button button-outline" id="scheduleButton">Today's Schedule</button>
+                        <div id="addScheduleBtnContainer"></div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Schedule ID</th>
+                                <th>Vessel</th>
+                                <th>Port</th>
+                                <th>Assigned Berth</th>
+                                <th>Arrival</th>
+                                <th>Departure</th>
+                                <th>Status</th>
+                                <th id="schedulesActionHeader">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedulesTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="js/app.js?v=role-distinction-v2"></script>
+</body>
+</html>

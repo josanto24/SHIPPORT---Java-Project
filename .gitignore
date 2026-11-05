@@ -1,0 +1,25 @@
+# Maven build output and local repository
+target/
+.maven-repository/
+
+# Local H2 Database storage files and backups
+*.mv.db
+*.trace.db
+data/
+
+# Local backup copies
+.recovery-backups/
+
+# Temporary test previews and logs
+error.txt
+login_test.png
+test_out.docx
+temp_html/
+test_screens/
+ref_images/
+
+# Office and temp files
+~$*
+*.tmp
+
+

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="reports">
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+                <div>
+                    <p class="eyebrow">ANALYTICS &amp; METRICS</p>
+                    <h1>Operational Reports</h1>
+                </div>
+                <div class="user-profile">
+                    <span class="avatar" id="dashboardUserInitials">JS</span>
+                    <span>
+                        <strong id="dashboardUserName">Administrator</strong>
+                        <small id="dashboardUserRole">Administrator</small>
+                    </span>
+                </div>
+            </header>
+
+            <section class="panel page-toolbar reports-filter-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">REPORT PERIOD</p>
+                        <h2>Berth utilization interval</h2>
+                        <p class="muted">Uses local date/time and the half-open interval [from, to): includes allocations overlapping the start, excludes those beginning exactly at the end.</p>
+                    </div>
+                    <form id="reportFilterForm" class="panel-actions">
+                        <div><label for="reportFrom">From</label><input id="reportFrom" type="datetime-local" required></div>
+                        <div><label for="reportTo">To</label><input id="reportTo" type="datetime-local" required></div>
+                        <div><label for="reportPortFilter">Port</label><select id="reportPortFilter"><option value="">All ports</option></select></div>
+                        <button class="button button-primary" type="submit">Update report</button>
+                    </form>
+                </div>
+                <p id="reportAvailability" class="muted" role="status"></p>
+            </section>
+
+            <section class="report-metrics-grid" id="reportStats"></section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">TERMINAL BREAKDOWN</p>
+                        <h2>Port Terminal Summary</h2>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Port Terminal</th>
+                                <th>Port Code</th>
+                                <th>Berths</th>
+                                <th>Total Berth Hours</th>
+                                <th>Occupied Berth Hours</th>
+                                <th>Utilization</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTable"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="content-grid reports-timeline-grid">
+                <article class="panel">
+                    <div class="panel-heading"><div><p class="eyebrow">UPCOMING</p><h2>Arrivals</h2></div></div>
+                    <div class="table-wrap"><table><thead><tr><th>Ship</th><th>Port</th><th>Arrival</th></tr></thead><tbody id="reportArrivals"></tbody></table></div>
+                </article>
+                <article class="panel">
+                    <div class="panel-heading"><div><p class="eyebrow">UPCOMING</p><h2>Departures</h2></div></div>
+                    <div class="table-wrap"><table><thead><tr><th>Ship</th><th>Port</th><th>Departure</th></tr></thead><tbody id="reportDepartures"></tbody></table></div>
+                </article>
+            </section>
+        </main>
+    </div>
+    <script src="js/app.js?v=batch4-reports"></script>
+</body>
+</html>
+

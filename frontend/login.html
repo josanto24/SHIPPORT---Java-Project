@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SHIPPORT - Ship &amp; Port Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <main class="auth-layout">
+        <section class="auth-intro">
+            <a class="brand brand-light" href="index.html">
+                <span class="brand-mark">⚓</span>
+                <span>SHIP<span>PORT</span><small>Ship &amp; Port Management System</small></span>
+            </a>
+            <div>
+                <p class="eyebrow">PHASE 1 CORE PROTOTYPE</p>
+                <h1>Every voyage,<br>in clear view.</h1>
+                <p>Coordinate ships, berths, ports, and schedules from one reliable maritime operations workspace.</p>
+                <div class="demo-credentials-box">
+                    <p class="demo-title">⚓ Demonstration Accounts (CLO1)</p>
+                    <div class="demo-pills">
+                        <button type="button" class="demo-pill" data-user="admin" data-pass="admin123" title="Login as Administrator">
+                            <strong>admin</strong> / admin123 <span>(Admin: JOSANTO)</span>
+                        </button>
+                        <button type="button" class="demo-pill" data-user="gauri" data-pass="gauri123" title="Login as User">
+                            <strong>gauri</strong> / gauri123 <span>(User)</span>
+                        </button>
+                        <button type="button" class="demo-pill" data-user="jewel" data-pass="jewel123" title="Login as User">
+                            <strong>jewel</strong> / jewel123 <span>(User)</span>
+                        </button>
+                        <button type="button" class="demo-pill" data-user="josu" data-pass="josu123" title="Login as User">
+                            <strong>josu</strong> / josu123 <span>(User)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <p class="auth-note">© 2026 SHIPPORT · MCA Project · Maritime Operations Foundation</p>
+        </section>
+        <section class="auth-panel">
+            <form id="loginForm" class="auth-form" action="servlet/auth/login" method="post" novalidate>
+                <p class="eyebrow">OPERATIONS ACCESS</p>
+                <h2>Sign in to SHIPPORT</h2>
+                <p class="muted">Enter your credentials to access the operations dashboard.</p>
+                
+                <label for="loginUsername">Username</label>
+                <input id="loginUsername" name="username" type="text" placeholder="Enter username (e.g. admin, gauri)" required autocomplete="username">
+                
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" name="password" type="password" placeholder="Enter password" required autocomplete="current-password">
+                
+                <p id="loginMessage" class="form-message" aria-live="polite"></p>
+                
+                <button class="button button-primary" type="submit" id="loginSubmitBtn">Sign in <span>→</span></button>
+                
+                <p class="form-footer">Phase 1 Fixed Demonstration Mode · <a href="register.html">Account Registration</a></p>
+            </form>
+        </section>
+    </main>
+    <script src="js/app.js?v=role-distinction-v2"></script>
+</body>
+</html>
