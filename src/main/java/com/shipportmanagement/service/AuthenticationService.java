@@ -4,10 +4,12 @@ import com.shipportmanagement.dto.LoginRequest;
 import com.shipportmanagement.dto.RegisterRequest;
 import com.shipportmanagement.exception.DuplicateUsernameException;
 import com.shipportmanagement.exception.InvalidUserException;
+import com.shipportmanagement.exception.OperationalApiException;
 import com.shipportmanagement.model.User;
 import com.shipportmanagement.model.UserRole;
 import com.shipportmanagement.repository.UserRepository;
 import com.shipportmanagement.security.BcryptSha256PasswordEncoder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
@@ -63,6 +65,36 @@ public class AuthenticationService {
             return null;
         }
         return userOperations.authenticate(user, username, password) ? user : null;
+    }
+
+    /** Updates only the account named by the authenticated session after verifying its current password. */
+    public void changePassword(String username, String currentPassword, String newPassword,
+                               String confirmNewPassword) {
+        if (username == null || username.isBlank()) {
+            throw new OperationalApiException(HttpStatus.UNAUTHORIZED, "Please sign in to change your password.");
+        }
+        if (currentPassword == null || currentPassword.isBlank()) {
+            throw new OperationalApiException(HttpStatus.BAD_REQUEST, "Enter your current password.");
+        }
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new OperationalApiException(HttpStatus.BAD_REQUEST, "Enter a new password.");
+        }
+        if (newPassword.length() < 8) {
+            throw new OperationalApiException(HttpStatus.BAD_REQUEST, "New password must be at least 8 characters.");
+        }
+        if (!newPassword.equals(confirmNewPassword)) {
+            throw new OperationalApiException(HttpStatus.BAD_REQUEST, "New password and confirmation do not match.");
+        }
+
+        User user = userRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new OperationalApiException(HttpStatus.UNAUTHORIZED,
+                        "The signed-in account could not be found. Please sign in again."));
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new OperationalApiException(HttpStatus.BAD_REQUEST, "Current password is incorrect.");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
     }
 
     /**

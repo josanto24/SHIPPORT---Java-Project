@@ -1,7 +1,7 @@
 @echo off
 title SHIPPORT - Server
 
-cd /d "C:\26mcaa28\Ship-Port-Management - Copy"
+cd /d "%~dp0"
 
 echo.
 echo ==========================================

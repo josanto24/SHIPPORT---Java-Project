@@ -1,8 +1,6 @@
 package com.shipportmanagement.controller;
 
 import com.shipportmanagement.dto.LoginRequest;
-import com.shipportmanagement.dto.RegisterRequest;
-import com.shipportmanagement.exception.DuplicateUsernameException;
 import com.shipportmanagement.exception.InvalidUserException;
 import com.shipportmanagement.model.User;
 import com.shipportmanagement.service.AuthenticationService;
@@ -38,8 +36,6 @@ public class AuthenticationServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/login.html");
         } else if ("/login".equals(path)) {
             response.sendRedirect(request.getContextPath() + "/login.html");
-        } else if ("/register".equals(path)) {
-            response.sendRedirect(request.getContextPath() + "/register.html");
         } else {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -52,8 +48,6 @@ public class AuthenticationServlet extends HttpServlet {
         String path = request.getPathInfo();
         if ("/login".equals(path)) {
             processLogin(request, response);
-        } else if ("/register".equals(path)) {
-            processRegistration(request, response);
         } else if ("/logout".equals(path)) {
             sessionService.invalidateSession(request.getSession(false));
             sessionService.clearSessionCookie(request, response);
@@ -78,23 +72,6 @@ public class AuthenticationServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/dashboard");
         } catch (InvalidUserException exception) {
             redirectWithMessage(request, response, "error", exception.getMessage());
-        }
-    }
-
-    private void processRegistration(HttpServletRequest request, HttpServletResponse response)
-            throws IOException {
-        RegisterRequest registration = new RegisterRequest();
-        registration.setFullName(request.getParameter("fullName"));
-        registration.setUsername(request.getParameter("username"));
-        registration.setPassword(request.getParameter("password"));
-        try {
-            authenticationService.register(registration);
-            response.sendRedirect(request.getContextPath() + "/login.html?registered=1");
-        } catch (DuplicateUsernameException | InvalidUserException exception) {
-            redirectWithMessage(request, response, "/register.html", "error", exception.getMessage());
-        } catch (RuntimeException exception) {
-            redirectWithMessage(request, response, "/register.html", "error",
-                    "Unable to complete registration. Please try again.");
         }
     }
 

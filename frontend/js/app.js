@@ -5,6 +5,26 @@ const state = { user: null, ships: [], ports: [], berths: [], schedules: [], sea
 const byId = id => document.getElementById(id);
 const isAdmin = () => state.user && state.user.role === "ADMIN";
 const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cleanBerthText = value => String(value == null ? "" : value).replace(/\?/g, "").replace(/\s{2,}/g, " ").trim();
+const berthText = value => esc(cleanBerthText(value));
+const berthDisplay = (number, name) => {
+    const first = cleanBerthText(number);
+    const second = cleanBerthText(name);
+    const isBerthLabel = value => /^berth(?:\s*[-:#]?\s*)?[\w-]+$/i.test(value);
+    const isCode = value => !/\s/.test(value) && /[a-z]/i.test(value) && /\d/.test(value);
+    if (!first) return esc(second);
+    if (!second) return esc(first);
+    if (first.toLowerCase() === second.toLowerCase()) return esc(first);
+
+    // Some legacy ports stored the numeric berth position in berthNo and its code in berthName.
+    if (/^\d+$/.test(first) && isCode(second) && !isBerthLabel(second)) {
+        return `${esc(second)} - Berth ${esc(first)}`;
+    }
+    if (isBerthLabel(second)) return `${esc(first)} - ${esc(second)}`;
+    if (isBerthLabel(first)) return `${esc(second)} - ${esc(first)}`;
+    if (/^\d+$/.test(second) && isCode(first)) return `${esc(first)} - Berth ${esc(second)}`;
+    return `${esc(first)} - ${esc(second)}`;
+};
 const numericId = value => /^\d+$/.test(String(value));
 const apiRoot = new URL("api/", document.baseURI);
 
@@ -144,9 +164,9 @@ async function renderPortDetail() {
             grid.innerHTML = availability.berths.map(slot => {
                 const conflicts = slot.conflicts || [];
                 const own = schedules.filter(item => item.berthId === slot.berthId && activeStatuses.has(String(item.status || "").toUpperCase()) && new Date(item.arrivalTime) < new Date(departure) && new Date(item.departureTime) > new Date(arrival));
-                const detail = conflicts.length ? conflicts.map(item => `<p><strong>${esc(item.shipName || item.shipBusinessId)}</strong><br>${formatDate(item.arrivalTime)} ? ${formatDate(item.departureTime)}</p>`).join("") : own.length ? own.map(item => `<p><strong>Your booking</strong><br>${formatDate(item.arrivalTime)} ? ${formatDate(item.departureTime)}</p>`).join("") : slot.available ? "No confirmed allocation overlaps this time." : "Unavailable during this time window.";
+                const detail = conflicts.length ? conflicts.map(item => `<p><strong>${esc(item.shipName || item.shipBusinessId)}</strong><br>${formatDate(item.arrivalTime)} to ${formatDate(item.departureTime)}</p>`).join("") : own.length ? own.map(item => `<p><strong>Your booking</strong><br>${formatDate(item.arrivalTime)} to ${formatDate(item.departureTime)}</p>`).join("") : slot.available ? "No confirmed allocation overlaps this time." : "Unavailable during this time window.";
                 const actions = isAdmin() ? `<div class="card-actions"><button class="btn-sm btn-edit" onclick="openEditBerthModal(${slot.berthId},${id})">Edit</button><button class="btn-sm btn-delete" onclick="deleteBerth(${slot.berthId},${id})">Delete</button></div>` : "";
-                return `<article class="berth-card"><h3>${esc(slot.berthNo)} ? ${esc(slot.berthName)}</h3><p>${badge(slot.available ? "Available" : "Booked")}</p><p>${slot.available ? "Available for selected window" : "Booked for selected window"}</p><p>${detail}</p>${actions}</article>`;
+                return `<article class="berth-card"><h3>${berthDisplay(slot.berthNo, slot.berthName)}</h3><p>${badge(slot.available ? "Available" : "Booked")}</p><p>${slot.available ? "Available for selected window" : "Booked for selected window"}</p><p>${detail}</p>${actions}</article>`;
             }).join("") || `<p class="muted">No berths are registered at this port.</p>`;
             message.textContent = `${availability.berths.filter(item => item.available).length} of ${availability.berths.length} berths available for the selected window.`;
         } catch (error) { showError(error, message); }
@@ -170,13 +190,12 @@ function berthForm(berth, fixedPortId = null) {
     return `<form onsubmit="saveBerth(event,${id},${fixedPortId || "null"})">${input("Berth ID", "berthBusinessId", berth?.berthId || "")}${input("Berth number", "berthNo", berth?.berthNo || berth?.berthId || "")}${input("Berth name", "berthName", berth?.berthName || "")}<label for="berthPortId">Port</label><select id="berthPortId" required ${fixedPortId ? "disabled" : ""}>${portOptions().map(port => `<option value="${port.value}" ${String(port.value) === String(portId) ? "selected" : ""}>${esc(port.label)}</option>`).join("")}</select>${fixedPortId ? `<input type="hidden" id="berthPortIdFixed" value="${fixedPortId}">` : ""}${input("Capacity", "berthCapacity", berth?.capacity ?? 1, "number", false, "min=\"0\"")}<input id="berthRecordStatus" type="hidden" value="${esc(berth?.status || "")}"><p class="muted">Availability is determined by confirmed schedules and their time windows.</p>${footer(berth ? "Update Berth" : "Save Berth")}</form>`;
 }
 window.openAddBerthModal = async portId => { try { if (!state.ports.length) await loadPorts(); showModal("Add Berth to Port", berthForm(null, portId)); } catch (error) { showError(error); } };
-window.openEditBerthModal = async (id, portId = null) => { const berth = state.berths.find(row => row.id === id); if (!berth) return; try { if (!state.ports.length) await loadPorts(); showModal(`Edit Berth: ${berth.berthName}`, berthForm(berth, portId)); } catch (error) { showError(error); } };
+window.openEditBerthModal = async (id, portId = null) => { const berth = state.berths.find(row => row.id === id); if (!berth) return; try { if (!state.ports.length) await loadPorts(); showModal(`Edit Berth: ${berthText(berth.berthName)}`, berthForm(berth, portId)); } catch (error) { showError(error); } };
 window.saveBerth = async (event, id, fixedPortId = null) => { event.preventDefault(); const body = { berthId: byId("berthBusinessId").value.trim(), berthNo: byId("berthNo").value.trim(), berthName: byId("berthName").value.trim(), portId: Number(fixedPortId || byId("berthPortIdFixed")?.value || byId("berthPortId").value), capacity: Number(byId("berthCapacity").value || 1), status: byId("berthRecordStatus").value || null }; try { await api(id ? `berths/${id}` : "berths", { method: id ? "PUT" : "POST", body }); closeModal(); await renderPortDetail(); feedback(id ? "Berth updated." : "Berth created.", "success"); } catch (error) { modalError(error); } };
-window.deleteBerth = async (id, portId) => { const berth = state.berths.find(row => row.id === id); if (!confirm(`Delete berth ${berth?.berthNo || id}?`)) return; try { await api(`berths/${id}`, { method: "DELETE" }); await renderPortDetail(); feedback("Berth deleted.", "success"); } catch (error) { showError(error); } };
+window.deleteBerth = async (id, portId) => { const berth = state.berths.find(row => row.id === id); if (!confirm(`Delete berth ${berthText(berth?.berthNo || id)}?`)) return; try { await api(`berths/${id}`, { method: "DELETE" }); await renderPortDetail(); feedback("Berth deleted.", "success"); } catch (error) { showError(error); } };
 
 function renderSchedules() {
     const table = byId("schedulesTable"); if (!table) return;
-    byId("addScheduleBtnContainer").innerHTML = isAdmin() ? `<button class="button button-primary" onclick="openAddScheduleModal()">+ Add Schedule</button>` : `<span class="badge badge-scheduled">My permitted schedules</span>`;
     const actionHead = byId("schedulesActionHeader"); if (actionHead) actionHead.style.display = isAdmin() ? "" : "none";
     const notice = byId("scheduleRoleNotice"); if (notice && !isAdmin()) notice.textContent = "The server returns only schedules assigned to your account.";
     const rows = state.schedules.map(item => {
@@ -185,12 +204,13 @@ function renderSchedules() {
             ? `<button class="btn-sm btn-view" onclick="openRequestAssignment(${item.id})">Choose berth</button><button class="btn-sm btn-delete" onclick="rejectEntryRequest(${item.id})">Reject</button>`
             : ["REJECTED", "CANCELLED"].includes(status) ? ""
                 : `<button class="btn-sm btn-edit" onclick="openEditScheduleModal(${item.id})">Edit</button><button class="btn-sm btn-delete" onclick="cancelSchedule(${item.id})">Cancel</button>`;
-        return `<tr><td><code>${esc(item.scheduleId)}</code></td><td><strong>${esc(item.shipName || item.shipBusinessId)}</strong></td><td>${esc(item.portName || item.portBusinessId)}</td><td>${esc(item.berthName || item.berthNo)}</td><td>${formatDate(item.arrivalTime)}</td><td>${formatDate(item.departureTime)}</td><td>${badge(item.status)}</td>${isAdmin() ? `<td><div class="btn-action-group">${requestActions}</div></td>` : ""}</tr>`;
+        return `<tr><td><code>${esc(item.scheduleId)}</code></td><td><strong>${esc(item.shipName || item.shipBusinessId)}</strong></td><td>${esc(item.portName || item.portBusinessId)}</td><td>${berthDisplay(item.berthNo, item.berthName)}</td><td>${formatDate(item.arrivalTime)}</td><td>${formatDate(item.departureTime)}</td><td>${badge(item.status)}</td>${isAdmin() ? `<td><div class="btn-action-group">${requestActions}</div></td>` : ""}</tr>`;
     });
     table.innerHTML = rows.join("") || `<tr><td colspan="${isAdmin() ? 8 : 7}" style="text-align:center;padding:24px">${isAdmin() ? "No schedules have been recorded." : "No schedules are assigned to your account."}</td></tr>`;
 }
 
 function scheduleForm(schedule) {
+    if (!schedule) throw new Error("Only existing schedules can be edited here. Ships submit port-call requests for new schedules.");
     const initialPort = schedule?.portId || "";
     const datetime = value => value ? String(value).slice(0, 16) : "";
     const statuses = ["Scheduled", "Arrived", "Delayed"];
@@ -216,7 +236,6 @@ function invalidateScheduleAvailability() {
     if (byId("availabilityMessage")) byId("availabilityMessage").textContent = "The port, ship, or requested period changed. Check availability again.";
     if (byId("scheduleConflicts")) byId("scheduleConflicts").innerHTML = "";
 }
-window.openAddScheduleModal = () => openSchedule(null);
 window.openEditScheduleModal = id => { const item = state.schedules.find(row => row.id === id); if (item) openSchedule(item); };
 window.loadAllocationOptions = async portId => {
     const shipSelect = byId("scheduleShip"); const berthSelect = byId("scheduleBerth");
@@ -246,18 +265,19 @@ window.checkScheduleAvailability = async function(schedule = null) {
         const availability = await api(`berths/availability?${params}`);
         const slots = availability.berths || [];
         const candidates = slots.filter(berth => berth.available || (schedule && berth.conflicts?.length && berth.conflicts.every(conflict => conflict.scheduleDatabaseId === schedule.id)));
-        berthSelect.innerHTML = `<option value="">${candidates.length ? "Select an available berth" : "No available berths"}</option>` + candidates.map(berth => `<option value="${berth.berthId}">${esc(berth.berthName)} (${esc(berth.berthNo)})</option>`).join("");
+        berthSelect.innerHTML = `<option value="">${candidates.length ? "Select an available berth" : "No available berths"}</option>` + candidates.map(berth => `<option value="${berth.berthId}">${berthDisplay(berth.berthNo, berth.berthName)}</option>`).join("");
         if (schedule) berthSelect.value = String(schedule.berthId);
         berthSelect.disabled = candidates.length === 0;
         output.textContent = candidates.length ? `${candidates.length} berth(s) available for the entire requested period.` : availability.message || "No berth is available for this period.";
         const conflicts = slots.flatMap(berth => (berth.conflicts || []).map(conflict => ({ berth, conflict })));
-        if (conflicts.length) conflictsBox.innerHTML = `<p><strong>Conflicting allocations</strong></p><ul>${conflicts.map(({ berth, conflict }) => `<li>${esc(berth.berthName || berth.berthNo)}: ${esc(conflict.shipName || conflict.shipBusinessId || "Ship")} (${formatDate(conflict.arrivalTime)} to ${formatDate(conflict.departureTime)})</li>`).join("")}</ul>`;
+        if (conflicts.length) conflictsBox.innerHTML = `<p><strong>Conflicting allocations</strong></p><ul>${conflicts.map(({ berth, conflict }) => `<li>${berthDisplay(berth.berthNo, berth.berthName)}: ${esc(conflict.shipName || conflict.shipBusinessId || "Ship")} (${formatDate(conflict.arrivalTime)} to ${formatDate(conflict.departureTime)})</li>`).join("")}</ul>`;
     } catch (error) { output.textContent = ""; modalError(error); }
 };
 window.saveSchedule = async (event, id) => {
     event.preventDefault(); const ownerUsername = byId("scheduleOwner").value.trim(); const body = { shipId: Number(byId("scheduleShip").value), portId: Number(byId("schedulePort").value), berthId: Number(byId("scheduleBerth").value), arrivalTime: byId("scheduleArrival").value, departureTime: byId("scheduleDeparture").value, ownerUsername: ownerUsername || null, status: byId("scheduleStatus").value };
     if (!body.shipId || !body.portId || !body.berthId) { modalError(new Error("Select a port, ship, check availability, and choose an available berth.")); return; }
-    try { await api(id ? `schedules/${id}` : "schedules", { method: id ? "PUT" : "POST", body }); closeModal(); await loadSchedules(); feedback(id ? "Schedule updated." : "Berth allocated and schedule saved.", "success"); } catch (error) { modalError(error); if (error.details?.conflicts) { const box = byId("scheduleConflicts"); box.innerHTML = `<p><strong>Conflicting allocations</strong></p><ul>${error.details.conflicts.map(c => `<li>${esc(c.shipName || c.shipBusinessId || "Ship")}: ${formatDate(c.arrivalTime)} to ${formatDate(c.departureTime)}</li>`).join("")}</ul>`; } }
+    if (!id) { modalError(new Error("New schedules are created by confirming a ship port-call request.")); return; }
+    try { await api(`schedules/${id}`, { method: "PUT", body }); closeModal(); await loadSchedules(); feedback("Schedule updated.", "success"); } catch (error) { modalError(error); if (error.details?.conflicts) { const box = byId("scheduleConflicts"); box.innerHTML = `<p><strong>Conflicting allocations</strong></p><ul>${error.details.conflicts.map(c => `<li>${esc(c.shipName || c.shipBusinessId || "Ship")}: ${formatDate(c.arrivalTime)} to ${formatDate(c.departureTime)}</li>`).join("")}</ul>`; } }
 };
 window.cancelSchedule = async id => { const item = state.schedules.find(row => row.id === id); if (!confirm(`Cancel schedule ${item?.scheduleId || id}?`)) return; try { await api(`schedules/${id}`, { method: "DELETE" }); await loadSchedules(); feedback("Schedule cancelled. Its berth is available for other periods.", "success"); } catch (error) { showError(error); } };
 
@@ -309,7 +329,7 @@ window.openRequestAssignment = async id => {
         const params = new URLSearchParams({ portId: request.portId, arrival: request.arrivalTime, departure: request.departureTime });
         const availability = await api(`berths/availability?${params}`);
         const candidates = availability.berths.filter(item => item.available);
-        showModal(`Assign berth · ${request.shipName || request.shipBusinessId}`, `<p>${esc(request.portName)} · ${formatDate(request.arrivalTime)} to ${formatDate(request.departureTime)}</p>${candidates.length ? candidates.map(berth => `<article class="berth-card"><h3>${esc(berth.berthName || berth.berthNo)} · ${esc(berth.berthNo)}</h3><p>Available for this full period</p><button class="button button-primary" onclick="assignEntryRequest(${id},${berth.berthId})">Confirm assignment</button></article>`).join("") : `<p class="form-message error">${esc(availability.message || "No berths are available for this time window.")}</p>`}`);
+        showModal(`Assign berth · ${request.shipName || request.shipBusinessId}`, `<p>${esc(request.portName)} · ${formatDate(request.arrivalTime)} to ${formatDate(request.departureTime)}</p>${candidates.length ? candidates.map(berth => `<article class="berth-card"><h3>${berthDisplay(berth.berthNo, berth.berthName)}</h3><p>Available for this full period</p><button class="button button-primary" onclick="assignEntryRequest(${id},${berth.berthId})">Confirm assignment</button></article>`).join("") : `<p class="form-message error">${esc(availability.message || "No berths are available for this time window.")}</p>`}`);
     } catch (error) { showError(error); }
 };
 window.assignEntryRequest = async (requestId, berthId) => { try { await api(`requests/${requestId}/assign`, { method: "POST", body: { berthId } }); closeModal(); if (document.body.dataset.page === "dashboard") await renderDashboard(state.user); else await loadSchedules(); feedback("Berth assigned and request confirmed.", "success"); } catch (error) { modalError(error); } };
@@ -368,27 +388,42 @@ async function renderReports() {
 }
 function renderSettings(user) {
     const target = byId("settingsProfileContainer"); if (!target || !user) return;
-    target.innerHTML = `<div class="settings-grid"><article class="panel settings-profile-card"><h2>${esc(user.fullName)}</h2><p class="muted">${user.role === "ADMIN" ? "System Administrator" : "Maritime Operational User"}</p><label>Username</label><input value="${esc(user.username)}" disabled><label>Assigned Role</label><input value="${esc(user.role)}" disabled></article><article class="panel"><p class="eyebrow">SYSTEM &amp; SECURITY</p><h2>Session Parameters</h2><p><strong>Authentication:</strong> Session-Validated</p><p><strong>Database:</strong> shipport_db</p></article></div>`;
+    const passwordField = (label, id, autocomplete) => `<div style="display:flex;align-items:end;gap:8px"><div style="flex:1">${input(label, id, "", "password", true, `autocomplete="${autocomplete}"`)}</div><button type="button" class="button button-outline" aria-label="Show ${label.toLowerCase()}" aria-pressed="false" onclick="togglePasswordVisibility('${id}',this)">👁 Show</button></div>`;
+    target.innerHTML = `<div class="settings-grid"><article class="panel settings-profile-card"><h2>${esc(user.fullName)}</h2><p class="muted">${user.role === "ADMIN" ? "System Administrator" : "Maritime Operational User"}</p><label>Username</label><input value="${esc(user.username)}" disabled><label>Assigned Role</label><input value="${esc(user.role)}" disabled></article><article class="panel"><p class="eyebrow">PASSWORD MANAGEMENT</p><h2>Change password</h2><p class="muted">Enter your current password, then choose a new password.</p><form id="passwordChangeForm">${passwordField("Current Password", "currentPassword", "current-password")}${passwordField("New Password", "newPassword", "new-password")}${passwordField("Confirm New Password", "confirmNewPassword", "new-password")}<p id="passwordFeedback" class="form-message" role="status" aria-live="polite" hidden></p><button class="button button-primary" type="submit">Update Password</button></form></article><article class="panel"><p class="eyebrow">SYSTEM &amp; SECURITY</p><h2>Session Parameters</h2><p><strong>Authentication:</strong> Session-Validated</p><p><strong>Database:</strong> shipport_db</p></article></div>`;
+    byId("passwordChangeForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const currentPassword = byId("currentPassword").value;
+        const newPassword = byId("newPassword").value;
+        const confirmNewPassword = byId("confirmNewPassword").value;
+        const message = byId("passwordFeedback");
+        const invalid = !currentPassword ? "Enter your current password."
+            : !newPassword ? "Enter a new password."
+            : newPassword.length < 8 ? "New password must be at least 8 characters."
+            : newPassword !== confirmNewPassword ? "New password and confirmation do not match." : "";
+        if (invalid) { feedback(invalid, "error", message); return; }
+        try {
+            const result = await api("auth/password", { method: "PUT", body: { currentPassword, newPassword, confirmNewPassword } });
+            ["currentPassword", "newPassword", "confirmNewPassword"].forEach(id => { byId(id).value = ""; });
+            feedback(result.message || "Password updated successfully.", "success", message);
+        } catch (error) { feedback(error.message || "Unable to update password.", "error", message); }
+    });
 }
+window.togglePasswordVisibility = (id, button) => {
+    const field = byId(id);
+    if (!field || !button) return;
+    const show = field.type === "password";
+    field.type = show ? "text" : "password";
+    button.textContent = show ? "Hide" : "👁 Show";
+    button.setAttribute("aria-pressed", String(show));
+    button.setAttribute("aria-label", `${show ? "Hide" : "Show"} ${field.labels?.[0]?.textContent || "password"}`);
+};
 
 function validateUsername(value) { return !value.trim() ? "Please enter your username." : value.trim().length > 50 ? "Username must be 50 characters or fewer." : ""; }
 function validatePassword(value) { return !value.trim() ? "Please enter your password." : ""; }
 function setupForms() {
     const login = byId("loginForm");
     if (login) login.addEventListener("submit", event => { const invalid = validateUsername(byId("loginUsername").value) || validatePassword(byId("loginPassword").value); if (invalid) { event.preventDefault(); byId("loginMessage").textContent = invalid; } });
-    const register = byId("registerForm");
-    if (register) register.addEventListener("submit", event => {
-        const fullName = byId("registerName").value.trim();
-        const username = byId("registerUsername").value;
-        const password = byId("registerPassword").value;
-        const invalid = !fullName ? "Please enter your full name."
-            : fullName.length > 100 ? "Full name must be 100 characters or fewer."
-            : validateUsername(username) || validatePassword(password);
-        if (invalid) { event.preventDefault(); byId("registerMessage").textContent = invalid; }
-    });
     const params = new URLSearchParams(location.search); if (byId("loginMessage") && params.has("error")) byId("loginMessage").textContent = params.get("error");
-    if (byId("loginMessage") && params.has("registered")) { byId("loginMessage").classList.add("success"); byId("loginMessage").textContent = "Registration successful. You can now sign in."; }
-    if (byId("registerMessage") && params.has("error")) byId("registerMessage").textContent = params.get("error");
 }
 async function showLoggedInUser() {
     const authPage = document.body.classList.contains("auth-page");

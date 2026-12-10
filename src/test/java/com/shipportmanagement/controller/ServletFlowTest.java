@@ -1,7 +1,5 @@
 package com.shipportmanagement.controller;
 
-import com.shipportmanagement.dto.RegisterRequest;
-import com.shipportmanagement.exception.InvalidUserException;
 import com.shipportmanagement.model.UserRole;
 import com.shipportmanagement.service.AuthenticationService;
 import com.shipportmanagement.service.AuthenticationSessionService;
@@ -14,7 +12,6 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,38 +19,20 @@ import static org.mockito.Mockito.when;
 class ServletFlowTest {
 
     @Test
-    void registrationServletPassesSubmittedFieldsToExistingService() throws Exception {
+    void registrationServletRoutesAreNoLongerAvailable() throws Exception {
         AuthenticationService auth = mock(AuthenticationService.class);
         AuthenticationSessionService sessions = mock(AuthenticationSessionService.class);
         ExposedAuthenticationServlet servlet = new ExposedAuthenticationServlet(auth, sessions);
-        MockHttpServletRequest request = request("/servlet/auth/register", "/register");
-        request.setMethod("POST");
-        request.setParameter("fullName", "Test User");
-        request.setParameter("username", "test-user");
-        request.setParameter("password", "secret");
-        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockHttpServletRequest getRequest = request("/servlet/auth/register", "/register");
+        MockHttpServletResponse getResponse = new MockHttpServletResponse();
+        servlet.get(getRequest, getResponse);
+        assertEquals(404, getResponse.getStatus());
 
-        servlet.post(request, response);
-
-        verify(auth).register(any(RegisterRequest.class));
-        assertEquals("/shipport/login.html?registered=1", response.getRedirectedUrl());
-    }
-
-    @Test
-    void invalidRegistrationReturnsAnUnderstandableFormError() throws Exception {
-        AuthenticationService auth = mock(AuthenticationService.class);
-        AuthenticationSessionService sessions = mock(AuthenticationSessionService.class);
-        when(auth.register(any(RegisterRequest.class)))
-                .thenThrow(new InvalidUserException("Full name, username, and password are required."));
-        ExposedAuthenticationServlet servlet = new ExposedAuthenticationServlet(auth, sessions);
-        MockHttpServletRequest request = request("/servlet/auth/register", "/register");
-        request.setMethod("POST");
-        MockHttpServletResponse response = new MockHttpServletResponse();
-
-        servlet.post(request, response);
-
-        assertEquals("/shipport/register.html?error=Full+name%2C+username%2C+and+password+are+required.",
-                response.getRedirectedUrl());
+        MockHttpServletRequest postRequest = request("/servlet/auth/register", "/register");
+        postRequest.setMethod("POST");
+        MockHttpServletResponse postResponse = new MockHttpServletResponse();
+        servlet.post(postRequest, postResponse);
+        assertEquals(404, postResponse.getStatus());
     }
 
     @Test

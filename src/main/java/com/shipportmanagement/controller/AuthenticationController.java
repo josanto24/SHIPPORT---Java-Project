@@ -1,20 +1,19 @@
 package com.shipportmanagement.controller;
 
 import com.shipportmanagement.dto.LoginRequest;
-import com.shipportmanagement.dto.RegisterRequest;
-import com.shipportmanagement.exception.DuplicateUsernameException;
 import com.shipportmanagement.exception.InvalidUserException;
+import com.shipportmanagement.exception.OperationalApiException;
+import com.shipportmanagement.model.User;
 import com.shipportmanagement.service.AuthenticationService;
 import com.shipportmanagement.service.AuthenticationSessionService;
-import com.shipportmanagement.model.User;
-import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * REST controller for authentication endpoints (login, register, session, logout).
+ * REST controller for authentication endpoints (login, session, logout).
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -35,27 +34,6 @@ public class AuthenticationController {
                                     AuthenticationSessionService sessionService) {
         this.authenticationService = authenticationService;
         this.sessionService = sessionService;
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest request) {
-        try {
-            authenticationService.register(request);
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(Map.of("message", "Registration successful. You can now sign in."));
-        } catch (DuplicateUsernameException exception) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", exception.getMessage()));
-        } catch (DataIntegrityViolationException exception) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "This username is already registered."));
-        } catch (InvalidUserException exception) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", exception.getMessage()));
-        } catch (Exception exception) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("message", "Unable to save registration. Please try again."));
-        }
     }
 
     @PostMapping("/login")
@@ -92,6 +70,18 @@ public class AuthenticationController {
         return ResponseEntity.ok(user);
     }
 
+    @PutMapping("/password")
+    public ResponseEntity<Map<String, String>> changePassword(@RequestBody PasswordChangeRequest request,
+                                                               HttpSession session) {
+        if (session == null || !sessionService.hasValidRole(session)) {
+            throw new OperationalApiException(HttpStatus.UNAUTHORIZED, "Please sign in to change your password.");
+        }
+        String username = (String) session.getAttribute("username");
+        authenticationService.changePassword(username, request.currentPassword(), request.newPassword(),
+                request.confirmNewPassword());
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully."));
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout(HttpSession session,
                                                        HttpServletRequest request,
@@ -100,4 +90,7 @@ public class AuthenticationController {
         sessionService.clearSessionCookie(request, response);
         return ResponseEntity.ok(Map.of("message", "Logged out successfully."));
     }
+
+    public record PasswordChangeRequest(String currentPassword, String newPassword,
+                                        String confirmNewPassword) { }
 }
